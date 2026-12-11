@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+            left: 0px;
+            top: 0px;
+            margin: 0px;
+            padding: 0px;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="display: flex;">
+        <textarea id="inputMsg" style="height: 200px;width: 300px;"></textarea>
+        <button onclick="startSSE()">SEND</button>
+        <button onclick="closeSSE()">CLOSE</button>
+    </div>
+    <div id="content" style="height: calc(100% - 200px);overflow: auto;"></div>
+    <script>
+        const content = document.getElementById('content')
+        const inputMsg = document.getElementById('inputMsg')
+        let eventSourceMap = {}
+        const messages = []
+        const closeSSE = () => {
+            for (const k in eventSourceMap) {
+                const e = eventSourceMap[k]
+                if (e.readyState !== EventSource.CLOSED) {
+                    e.close();
+                    console.log("[已主动关闭连接，readyState=CLOSED]");
+                }
+
+            }
+            eventSourceMap = {}
+        }
+        const list = [];
+        const createContent = () => {
+            content.innerHTML = list.join('')
+        }
+        async function startSSE() {
+            const res = await fetch("http://127.0.0.1:8000/ask", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    msg: inputMsg.value
+                })
+            })
+            list.push(`<h1>${inputMsg.value}</h1>`)
+            createContent()
+            inputMsg.value = ''
+            let ouput = ''
+            const eventSource = new EventSource("http://127.0.0.1:8000/stream");
+            eventSourceMap[new Date().getTime()] = eventSource
+            list.push(`<pre>...思考中</pre>`)
+            createContent()
+            eventSource.onmessage = function (event) {
+                if (event.data === 'DONE') {
+                    closeSSE()
+                    console.log('结束')
+                    return
+                }
+                try {
+                    const data = JSON.parse(event.data)
+                    console.log("收到消息:", data);
+                    if (data.data !== undefined) {
+                        ouput += data.data
+                        list[list.length - 1] = `<pre>${ouput}</pre>`
+                        createContent()
+                    }
+                } catch (error) {
+                    console.log(error)
+                }
+            };
+
+            // 自定义结束事件（推荐：后端用 ServerSentEvent(event="done") 发送）
+            eventSource.addEventListener("done", function (event) {
+                console.log("收到结束事件:", event.data);
+                closeSSE();   // 必须先 close，再让服务端断流，这样浏览器不会重连
+            });
+
+
+            eventSource.onerror = function (error) {
+                if (eventSource.readyState === EventSource.CLOSED) {
+                    console.log('正常结束')
+                    return
+                }
+                if (eventSource.readyState === EventSource.CONNECTING) {
+                    console.log("[连接中断，浏览器正在自动重连……如果不希望重连，请调用 close()]");
+                    eventSource.close();
+                } else {
+                    console.log("[error]", event);
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>

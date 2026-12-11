@@ -1,0 +1,47 @@
+# start-ai-agent-study
+
+## 搭建环境
+
+下载llama.cpp
+
+https://llama.app/
+
+命令文档：https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md
+
+下载地址：https://github.com/ggml-org/llama.cpp/releases
+
+在`llama.cpp`安装路径下新建文件夹`models`
+
+到Hugging Face下载小模型
+
+国内地址：https://hf-mirror.com/，选择GGUF
+
+```sh
+# 运行一个本地 GGUF 模型文件
+llama cli -m ./models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -p "你是什么大模型？"
+
+# 启动服务
+llama serve -m ./models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf --port 8765
+# openai接口格式的地址 http://localhost:8765/v1
+```
+
+## 01
+
+- `01hello`简单调用模型
+- `02role`多角色调用模型
+- `03history`多轮历史对话
+- `04param`配置参数:temperature、max_tokens
+- `05stream`SSE流式输出
+- `06tool_calling`工具调用
+- `07format`结构化输出JSON
+- `08json`结构化输出JSON Schema
+- `09json-strict`结构化输出强制JSON Schema
+- `10json-pydantic`结构化输出pydantic
+- `11token`token使用情况
+- `demo`用fastapi搭建简单的AI对话
+
+## 02
+
+- `01agent_loop`ReAct模式
+- `02tool_decorator`工具装饰器注册
+- `03tool_schema`Schema 自动生成
