@@ -1,5 +1,7 @@
 # start-ai-agent-study
 
+AI Agent开发入门学习笔记
+
 ## 搭建环境
 
 下载llama.cpp
@@ -53,3 +55,5 @@ pip install -r requirements.txt
 - `04history-n`上下文管理：历史裁剪策略保留最近n条
 - `05history-summarize`上下文管理：摘要压缩
 - `06history-store`长期记忆存储
+- `07permission`操作授权
+- `08todo-list`任务清单
