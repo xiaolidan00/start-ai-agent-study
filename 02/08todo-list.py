@@ -3,10 +3,10 @@ import subprocess
 import json
 from pathlib import Path
 import glob
-from openai import OpenAI
+from openai import OpenAI  
 from openai_toolchain import tool, tool_registry
 from pydantic import BaseModel, Field
-from typing import Literal, List
+from typing import  Iterable
 # LLM
 client = OpenAI(api_key='no-key', base_url="http://127.0.0.1:8765/v1")
 
@@ -141,11 +141,7 @@ def run_glob(pattern: str) -> str:
         return f"Error: {e}"
 
 
-class TODOList(BaseModel):
-    todo: str = Field(description="待执行事项")
-    status: Literal['待开始', '进行中', '已完成'] = Field(description="状态")
-
-
+ 
 @tool
 def write_todo(todos: list) -> str:
     """
@@ -167,7 +163,7 @@ def write_todo(todos: list) -> str:
 # 工具
 tools = tool_registry.get_openai_tools()
 # 记忆
-messages = [{
+messages= [{
     "role":
     "system",
     "content":
@@ -212,10 +208,11 @@ TOOL_MAP = {
     'create_dir': create_dir,
     'write_todo': write_todo
 }
-
+ 
 
 # 循环
 def agent_loop():
+    global messages
     while True:
         response = client.chat.completions.create(
             model="qwen",
@@ -239,14 +236,24 @@ def agent_loop():
                         print(f'return={ json.dumps(result, ensure_ascii=False)}')
                         if result=='全部任务已完成，退出循环':
                             return
+                        if func_name=='write_todo':
+                            # 过滤掉todo，只保留最新的todo清单
+                            msgList=[]                            
+                            for msg in messages:
+                                if msg['role']=='tool' and msg['tool_call_fun']== 'write_todo':
+                                    continue
+                                msgList.append(msg)
+                            messages=msgList                        
+                        
                         messages.append({
-                            "role":
-                            "tool",
-                            "tool_call_id":
-                            tool_call.id,
-                            "content":
-                            json.dumps(result, ensure_ascii=False)
-                        })
+                                "role":
+                                "tool",
+                                'tool_call_fun':func_name,
+                                "tool_call_id":
+                                tool_call.id,
+                                "content":
+                                json.dumps(result, ensure_ascii=False)
+                            })
                 print("\n---------")
             else:
                 # 助手回答加入到历史消息中
