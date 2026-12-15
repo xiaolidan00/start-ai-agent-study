@@ -159,16 +159,115 @@ def write_todo(todos: list) -> str:
         return '全部任务已完成，退出循环'
     return content
 
+@tool
+def subagent_task(task:str)->str:
+    """
+    AI任务助手    
+    可以使用以下工具：
+    ## 读取文件可以使用read_file工具
+    ## 给文件修改或写入内容可以使用write_file工具
+    ##  执行命令可以使用run_cmd工具
+    ## 查找文件可以使用run_glob工具
+    ## 创建文件夹可以使用create_dir工具
+    注意：
+    写入文件前先判断文件夹是否存在，若不存在请创建对应文件夹再写入文件
+
+    参数：
+        task string 任务描述
+    """
+    msgList=[{
+                "role":'system',
+                'content':'''
+你是AI任务助手，如果任务完成，请返回：已完成任务
+    可以使用以下工具：
+    ## 读取文件可以使用read_file工具
+    ## 给文件修改或写入内容可以使用write_file工具
+    ##  执行命令可以使用run_cmd工具
+    ## 查找文件可以使用run_glob工具
+    ## 创建文件夹可以使用create_dir工具
+    注意：
+    写入文件前先判断文件夹是否存在，若不存在请创建对应文件夹再写入文件    
+'''
+            },{'role':'user','content':task}]
+    ouput=''
+    print('-----subagent_task start-----\n')
+    for _ in range(10):# 限制循环次数
+        response = client.chat.completions.create(
+            model="qwen",
+            messages=msgList,
+            stream=False,            
+            tools=subTools  # 注册工具
+        ) 
+        for msg in response.choices:
+            result=msg.message
+            if result.tool_calls:
+                for tool_call in result.tool_calls:
+                    func_name = tool_call.function.name
+                    # 执行本地函数
+                    if func_name in SUB_TOOL_MAP:
+                        print(f'subagent_task tool_call.fun={func_name}')
+                        print(
+                            f'subagent_task tool_call.func_args={ tool_call.function.arguments}')
+                        # 注意：arguments 是 JSON 字符串，必须解析
+                        func_args = json.loads(tool_call.function.arguments)
+                        result = SUB_TOOL_MAP[func_name](**func_args)
+                        resultstr=json.dumps(result, ensure_ascii=False)
+                        print(f'subagent_task return={ resultstr}')  
+                        msgList.append({
+                                "role":
+                                "tool",
+                                'tool_call_fun':func_name,
+                                "tool_call_id":
+                                tool_call.id,
+                                "content":
+                                json.dumps(result, ensure_ascii=False)
+                            }) 
+                        ouput+=f'tool_call.fun={func_name}\ntool_call.func_args={ tool_call.function.arguments}\nreturn={resultstr}\n'
+                print("\n---------")
+            else:
+                # 助手回答加入到历史消息中
+                msgList.append({"role": "assistant", "content": result.content})
+                ouput+=f'AI回答：{result.content}\n'
+                # 输出助手的回复
+                print(result.content)
+                print("\n---------")
+                if '已完成任务' in result.content :
+                    print('-----subagent_task end-----\n')
+                    return f'{ouput}\n已完成任务'
+                
+    print('-----subagent_task end-----\n')
+    return f'{ouput}超出任务循环次数,退出循环'               
+
+TOOL_MAP = {    
+    'write_todo': write_todo,
+    'subagent_task':subagent_task
+}
+
+SUB_TOOL_MAP={
+'run_cmd': run_cmd,
+    'write_file': write_file,
+    'read_file': read_file,
+    'run_glob': run_glob,
+    'create_dir': create_dir,
+}
 
 # 工具
 tools = tool_registry.get_openai_tools()
+toolList={}
+for t in tools:
+    toolList[t['function']['name']]=t
+
+mainTools=[toolList['write_todo'],toolList['subagent_task']]
+subTools=[toolList['read_file'],toolList['write_file'],toolList['create_dir'],toolList['run_cmd'],toolList['run_glob']]
 # 记忆
 messages= [{
     "role":
     "system",
     "content":
     '''
-    你是AI助手，
+    你是AI助手，如果全部任务已完成，请返回：全部任务已完成，退出循环
+
+    执行流程：根据用户输入任务进行任务拆解，生成任务清单，然后调用子agent执行
     
     可以使用以下工具：
     ## 生成或更新任务清单列表可以使用write_todo工具
@@ -191,25 +290,12 @@ messages= [{
     3. write_todo更新任务清单状态
     全部任务已完成，退出循环
 
-    ## 读取文件可以使用read_file工具
-    ## 给文件修改或写入内容可以使用write_file工具
-    ##  执行命令可以使用run_cmd工具
-    ## 查找文件可以使用run_glob工具
-    ## 创建文件夹可以使用create_dir工具
-    注意：
-    写入文件前先判断文件夹是否存在，若不存在请创建对应文件夹再写入文件
+    ## 调用子agent去执行任务可以使用subagent_task工具
     '''
 }]
 
     
-TOOL_MAP = {
-    'run_cmd': run_cmd,
-    'write_file': write_file,
-    'read_file': read_file,
-    'run_glob': run_glob,
-    'create_dir': create_dir,
-    'write_todo': write_todo
-}
+
 def filter_todo(): 
     global messages
     msgList=[]                            
@@ -227,7 +313,7 @@ def agent_loop():
             messages=messages,
             stream=False,
             
-            tools=tools  # 注册工具
+            tools=mainTools  # 注册工具
         )        
         for msg in response.choices:
             result=msg.message
@@ -247,8 +333,7 @@ def agent_loop():
                             if result=='全部任务已完成，退出循环':
                                 return
                             # 过滤掉todo，只保留最新的todo清单
-                            filter_todo()
-                            
+                            filter_todo()                           
 
                         messages.append({
                                 "role":
@@ -268,7 +353,7 @@ def agent_loop():
                 # 输出助手的回复
                 print(result.content)
                 print("\n---------")
-                if result.content.find('全部任务已完成，退出循环'):
+                if '全部任务已完成，退出循环' in result.content :
                     return
             
 

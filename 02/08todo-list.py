@@ -268,7 +268,7 @@ def agent_loop():
                 # 输出助手的回复
                 print(result.content)
                 print("\n---------")
-                if result.content.find('全部任务已完成，退出循环'):
+                if  '全部任务已完成，退出循环'  in result.content:
                     return
             
 
