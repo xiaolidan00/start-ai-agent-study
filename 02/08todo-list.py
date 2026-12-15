@@ -173,24 +173,24 @@ messages= [{
     可以使用以下工具：
     ## 生成或更新任务清单列表可以使用write_todo工具
     根据任务情况，将任务进行分解细化，生成任务清单列表，根据任务清单列表依次执行任务，并在执行任务过程中不断更新任务清单每项的状态，直至全部完成
+
     如：讲一个关于仓鼠的睡前故事并写入到`hello/仓鼠.txt`文件中
     任务清单列表如下
     - [已完成]生成关于仓鼠的睡前故事
-    - [进行中]创建文件夹'hello'
-    - [待开始]写入到`hello/仓鼠.txt`
+    - [进行中]生成关于仓鼠的睡前故事    
+    - [已完成]写入到`仓鼠.txt`
 
     第一轮：
-    1. 生成关于仓鼠的睡前故事
-    2. write_todo更新任务清单状态
+    1. 生成关于仓鼠的睡前故事并输出
+    2. write_todo更新任务清单状态   
     第二轮：
-    1. 创建文件夹'hello'
+    1. 检查hello文件夹是否存在，不存在则创建hello文件夹
     2. write_todo更新任务清单状态
     第三轮：
-    1. 写入到`hello/仓鼠.txt`
-    2. write_todo更新任务清单状态
+    2. 将上面生成的内容写入到`hello/仓鼠.txt`
+    3. write_todo更新任务清单状态
     全部任务已完成，退出循环
 
-   
     ## 读取文件可以使用read_file工具
     ## 给文件修改或写入内容可以使用write_file工具
     ##  执行命令可以使用run_cmd工具
@@ -200,6 +200,8 @@ messages= [{
     写入文件前先判断文件夹是否存在，若不存在请创建对应文件夹再写入文件
     '''
 }]
+
+    
 TOOL_MAP = {
     'run_cmd': run_cmd,
     'write_file': write_file,
@@ -208,8 +210,14 @@ TOOL_MAP = {
     'create_dir': create_dir,
     'write_todo': write_todo
 }
- 
-
+def filter_todo(): 
+    global messages
+    msgList=[]                            
+    for msg in messages:
+        if (msg['role']=='tool' and msg['tool_call_fun']== 'write_todo') :
+            continue
+        msgList.append(msg)
+    messages=msgList
 # 循环
 def agent_loop():
     global messages
@@ -218,8 +226,9 @@ def agent_loop():
             model="qwen",
             messages=messages,
             stream=False,
+            
             tools=tools  # 注册工具
-        )
+        )        
         for msg in response.choices:
             result=msg.message
             if result.tool_calls:
@@ -234,17 +243,13 @@ def agent_loop():
                         func_args = json.loads(tool_call.function.arguments)
                         result = TOOL_MAP[func_name](**func_args)
                         print(f'return={ json.dumps(result, ensure_ascii=False)}')
-                        if result=='全部任务已完成，退出循环':
-                            return
                         if func_name=='write_todo':
+                            if result=='全部任务已完成，退出循环':
+                                return
                             # 过滤掉todo，只保留最新的todo清单
-                            msgList=[]                            
-                            for msg in messages:
-                                if msg['role']=='tool' and msg['tool_call_fun']== 'write_todo':
-                                    continue
-                                msgList.append(msg)
-                            messages=msgList                        
-                        
+                            filter_todo()
+                            
+
                         messages.append({
                                 "role":
                                 "tool",
@@ -254,6 +259,8 @@ def agent_loop():
                                 "content":
                                 json.dumps(result, ensure_ascii=False)
                             })
+                        
+                        
                 print("\n---------")
             else:
                 # 助手回答加入到历史消息中
@@ -275,4 +282,5 @@ while True:
     agent_loop()
 """
 生成一份ai agents的学习计划表，并写入到plan.md文件中
+制定一份python的学习计划，并写入到plan/python.md文件中
 """

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+            left: 0px;
+            top: 0px;
+            margin: 0px;
+            padding: 0px;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="display: flex;">
+        <textarea id="inputMsg" style="height: 200px;width: 300px;"></textarea>
+        <button onclick="startSSE()">SEND</button>
+        <button onclick="closeSSE()">CLOSE</button>
+    </div>
+    <div id="content" style="height: calc(100% - 200px);overflow: auto;"></div>
+    <script>
+        const content = document.getElementById('content')
+        const inputMsg = document.getElementById('inputMsg')
+        let controller = new AbortController();
+        let msgReader
+
+        const messages = []
+        const closeSSE = async () => {
+            if (msgReader) {
+                msgReader.cancel()
+                msgReader = null
+            }
+
+            if (controller) {
+                controller.abort('手动停止请求');
+                controller = null
+            }
+
+        }
+        const list = [];
+        const createContent = () => {
+            content.innerHTML = list.join('')
+        }
+        async function startSSE() {
+            messages.push({
+                role: 'user',
+                content: inputMsg.value
+            })
+            list.push(`<h1>${inputMsg.value}</h1>`)
+            createContent()
+            inputMsg.value = ''
+            let ouput = ''
+
+            list.push(`<pre>...思考中</pre>`)
+            createContent()
+            //直连LLM API
+            controller = new AbortController();
+            try {
+                const res = await fetch("http://127.0.0.1:8765/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        "model": "qwen",
+                        "stream": true,
+                        messages: messages
+                    }),
+                    signal: controller.signal
+                })
+
+                //获取可读的流对象ReadableStream
+                const reader = res.body.getReader();
+                msgReader = reader
+                const decoder = new TextDecoder('utf-8');
+                // 2. 开启循环，不断读取流数据
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                        console.log('数据流传输结束');
+                        break;
+                    }
+
+                    // 3. 将 Uint8Array 转换为文本
+                    const chunkText = decoder.decode(value, { stream: true });
+
+                    // 4. 手动解析 SSE 的字符串格式           
+                    const lines = chunkText.split('\n');
+                    for (const line of lines) {
+                        if (line.startsWith('data:')) {
+                            const dataContent = line.substring(5).trim();
+                            if (dataContent === '[DONE]') {
+                                console.log('收到结束标志');
+                                return;
+                            }
+                            const chunk = JSON.parse(dataContent)
+                            ouput += chunk.choices[0].delta.content ?? ''
+                            list[list.length - 1] = `<pre>${ouput}</pre>`
+                            createContent()
+
+                        }
+                    }
+                }
+            } finally {
+                closeSSE()
+            }
+        }
+    </script>
+</body>
+
+</html>

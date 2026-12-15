@@ -57,3 +57,8 @@ pip install -r requirements.txt
 - `06history-store`长期记忆存储
 - `07permission`操作授权
 - `08todo-list`任务清单
+- `09limit_loop`终止条件：最大循环次数
+- `10terminal-stream`python手动中断SSE
+- `11stop-chat`js fetch手动中断会话
+- `12stop-sse-chat`js fetch手动中断SSE会话
+- `13subagent`:主 Agent 分发任务给子 Agent

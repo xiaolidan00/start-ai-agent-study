@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            overflow: auto;
+            left: 0px;
+            top: 0px;
+            margin: 0px;
+            padding: 0px;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="display: flex;">
+        <textarea id="inputMsg" style="height: 200px;width: 300px;"></textarea>
+        <button onclick="startSSE()">SEND</button>
+        <button onclick="closeSSE()">CLOSE</button>
+    </div>
+    <div id="content" style="height: calc(100% - 200px);overflow: auto;"></div>
+    <script>
+        const content = document.getElementById('content')
+        const inputMsg = document.getElementById('inputMsg')
+        let controller;
+
+
+        const messages = []
+        const closeSSE = async () => {
+            if (controller) {
+                controller.abort('手动停止请求');
+                controller = null
+            }
+        }
+        const list = [];
+        const createContent = () => {
+            content.innerHTML = list.join('')
+        }
+        async function startSSE() {
+            messages.push({
+                role: 'user',
+                content: inputMsg.value
+            })
+            list.push(`<h1>${inputMsg.value}</h1>`)
+            createContent()
+            inputMsg.value = ''
+            let ouput = ''
+
+            const decoder = new TextDecoder('utf-8');
+            list.push(`<pre>...思考中</pre>`)
+            createContent()
+            try {
+                controller = new AbortController();
+                //直连LLM API
+                const res = await fetch("http://127.0.0.1:8765/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        "model": "qwen",
+                        messages: messages
+                    }),
+                    signal: controller.signal
+                }).then(res => res.json())
+                console.log(res)
+                ouput = res.choices[0].message.content
+                list[list.length - 1] = `<pre>${ouput}</pre>`
+                createContent()
+
+            } catch (error) {
+                console.log(error)
+            }
+        }
+    </script>
+</body>
+
+</html>
