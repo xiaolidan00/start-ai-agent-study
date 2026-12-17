@@ -69,6 +69,5 @@ pip install -r requirements.txt
 - `02ask-question`发起补充内容问题
 - `03use-mcp`搭建MCP服务
 - `04use-mcp-agent`搭建MCP服务
-- `04hook`生命周期注入hook
 - `05long-context`长上下文管理
-- `06Cembeding`嵌入模型embeding
+- `06embeding`嵌入模型embeding

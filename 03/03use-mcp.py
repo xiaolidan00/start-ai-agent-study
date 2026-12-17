@@ -172,7 +172,6 @@ async def main():
 
 
 if __name__ == "__main__":
-    # 确保安装了 openai: pip install openai
     asyncio.run(main())
 """
 python 03/mcp-server.py

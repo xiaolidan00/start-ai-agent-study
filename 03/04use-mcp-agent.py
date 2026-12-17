@@ -92,6 +92,11 @@ if __name__ == "__main__":
         messages.append({'role': "user", "content": s})
         asyncio.run(agent_loop())
 """
+pip install mcp
+
+文档
+https://py.sdk.modelcontextprotocol.io/zh/get-started/first-steps/
+
 python 03/mcp-server1.py
 
 帮我算一下 128 加上 256 等于多少，然后告诉我现在几点了

@@ -67,18 +67,7 @@ client = OpenAI(api_key='no-key', base_url="http://127.0.0.1:8765/v1")
 
 # 工具
 tools = tool_registry.get_openai_tools()
-TOOL_MAP = {
-     'run_cmd': run_cmd,
-    'write_file': write_file,
-    'read_file': read_file,
-    'run_glob': run_glob,
-    'create_dir': create_dir,
-    'write_todo':write_todo,
-    'load_skill':load_skill,
-    'reload_skills':reload_skills,
-    'run_python':run_python,
-    'ask_question':ask_question
-}
+ 
 
 def list_skills():
     ouput=''
@@ -136,14 +125,14 @@ def agent_loop():
                 for tool_call in result.tool_calls:
                     func_name = tool_call.function.name
                     # 执行本地函数
-                    if func_name in TOOL_MAP:
+                    if tool_registry.get_tool(func_name):
                         print(f'tool_call.fun={func_name}')
                         print(
                             f'tool_call.func_args={ tool_call.function.arguments}'
                         )
                         # 注意：arguments 是 JSON 字符串，必须解析
                         func_args = json.loads(tool_call.function.arguments)
-                        fun_return = TOOL_MAP[func_name](**func_args)
+                        fun_return = tool_registry.call_tool(func_name,func_args)
                         print(
                             f'return={ json.dumps(fun_return, ensure_ascii=False)}'
                         )
