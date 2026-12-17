@@ -128,7 +128,7 @@ def run_glob(pattern: str) -> str:
         pattern string 文件路径通配符
     """
     try:
-        results = []
+        results :list[str]= []
         for path in glob.glob(pattern, root_dir=WORK_DIR):
             if (WORK_DIR / path).resolve().is_relative_to(WORK_DIR):
                 results.append(path)

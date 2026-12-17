@@ -98,15 +98,15 @@ def sendMsg(userMsg: str = ''):
                 print(f'tool_call.func_args={ tool_call.function.arguments}')
                 # 注意：arguments 是 JSON 字符串，必须解析
                 func_args = json.loads(tool_call.function.arguments)
-                result = TOOL_MAP[func_name](**func_args)
-                print(f'return={ json.dumps(result, ensure_ascii=False)}')
+                fun_return = TOOL_MAP[func_name](**func_args)
+                print(f'return={ json.dumps(fun_return, ensure_ascii=False)}')
                 messages.append({
                     "role":
                     "tool",
                     "tool_call_id":
                     tool_call.id,
                     "content":
-                    json.dumps(result, ensure_ascii=False)
+                    json.dumps(fun_return, ensure_ascii=False)
                 })
         print("\n---------")
         # 让AI整理tool_calling结果

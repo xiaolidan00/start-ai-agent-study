@@ -67,7 +67,8 @@ pip install -r requirements.txt
 
 - `01use-skills`扫描skill并加载
 - `02ask-question`发起补充内容问题
-- `03hook`生命周期注入hook
-- `04mcp`搭建MCP服务
+- `03use-mcp`搭建MCP服务
+- `04use-mcp-agent`搭建MCP服务
+- `04hook`生命周期注入hook
 - `05long-context`长上下文管理
 - `06Cembeding`嵌入模型embeding

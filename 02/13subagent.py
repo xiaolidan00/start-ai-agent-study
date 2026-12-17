@@ -63,18 +63,14 @@ def subagent_task(task: str) -> str:
                         )
                         # 注意：arguments 是 JSON 字符串，必须解析
                         func_args = json.loads(tool_call.function.arguments)
-                        result = SUB_TOOL_MAP[func_name](**func_args)
-                        resultstr = json.dumps(result, ensure_ascii=False)
+                        fun_return = SUB_TOOL_MAP[func_name](**func_args)
+                        resultstr = json.dumps(fun_return, ensure_ascii=False)
                         print(f'subagent_task return={ resultstr}')
                         msgList.append({
-                            "role":
-                            "tool",
-                            'tool_call_fun':
-                            func_name,
-                            "tool_call_id":
-                            tool_call.id,
-                            "content":
-                            json.dumps(result, ensure_ascii=False)
+                            "role": "tool",
+                            'tool_call_fun': func_name,
+                            "tool_call_id": tool_call.id,
+                            "content": resultstr
                         })
                         ouput += f'tool_call.fun={func_name}\ntool_call.func_args={ tool_call.function.arguments}\nreturn={resultstr}\n'
                 print("\n---------")
@@ -118,7 +114,7 @@ subTools = [
     toolList['run_cmd'], toolList['run_glob']
 ]
 # 记忆
-messages = [{
+messages: list[dict] = [{
     "role":
     "system",
     "content":
@@ -155,7 +151,7 @@ messages = [{
 
 def filter_todo():
     global messages
-    msgList = []
+    msgList: list[dict] = []
     for msg in messages:
         if (msg['role'] == 'tool' and msg['tool_call_fun'] == 'write_todo'):
             continue
@@ -186,12 +182,12 @@ def agent_loop():
                         )
                         # 注意：arguments 是 JSON 字符串，必须解析
                         func_args = json.loads(tool_call.function.arguments)
-                        result = TOOL_MAP[func_name](**func_args)
+                        fun_return = TOOL_MAP[func_name](**func_args)
                         print(
-                            f'return={ json.dumps(result, ensure_ascii=False)}'
+                            f'return={ json.dumps(fun_return, ensure_ascii=False)}'
                         )
                         if func_name == 'write_todo':
-                            if result == '全部任务已完成，退出循环':
+                            if fun_return == '全部任务已完成，退出循环':
                                 return
                             # 过滤掉todo，只保留最新的todo清单
                             filter_todo()
@@ -204,7 +200,7 @@ def agent_loop():
                             "tool_call_id":
                             tool_call.id,
                             "content":
-                            json.dumps(result, ensure_ascii=False)
+                            json.dumps(fun_return, ensure_ascii=False)
                         })
 
                 print("\n---------")

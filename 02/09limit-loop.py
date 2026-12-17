@@ -11,7 +11,7 @@ loop_count = 0
 # 工具
 tools = tool_registry.get_openai_tools()
 # 记忆
-messages = [{
+messages: list[dict] = [{
     "role":
     "system",
     "content":
@@ -58,6 +58,16 @@ TOOL_MAP = {
 }
 
 
+def filter_todo():
+    global messages
+    msgList: list[dict] = []
+    for msg in messages:
+        if (msg['role'] == 'tool' and msg['tool_call_fun'] == 'write_todo'):
+            continue
+        msgList.append(msg)
+    messages = msgList
+
+
 # 循环
 def agent_loop():
     global messages
@@ -87,21 +97,16 @@ def agent_loop():
                         )
                         # 注意：arguments 是 JSON 字符串，必须解析
                         func_args = json.loads(tool_call.function.arguments)
-                        result = TOOL_MAP[func_name](**func_args)
+                        fun_return = TOOL_MAP[func_name](**func_args)
                         print(
-                            f'return={ json.dumps(result, ensure_ascii=False)}'
+                            f'return={ json.dumps(fun_return, ensure_ascii=False)}'
                         )
                         if func_name == 'write_todo':
+                            if fun_return == '全部任务已完成，退出循环':
+                                return
                             # 过滤掉todo，只保留最新的todo清单
-                            msgList = []
-                            for msg in messages:
-                                if msg['role'] == 'tool' and msg[
-                                        'tool_call_fun'] == 'write_todo':
-                                    continue
-                                msgList.append(msg)
-                            messages = msgList
-                        if result == '全部任务已完成，退出循环':
-                            return
+                            filter_todo()
+
                         messages.append({
                             "role":
                             "tool",
@@ -110,7 +115,7 @@ def agent_loop():
                             "tool_call_id":
                             tool_call.id,
                             "content":
-                            json.dumps(result, ensure_ascii=False)
+                            json.dumps(fun_return, ensure_ascii=False)
                         })
                 print("\n---------")
             else:
