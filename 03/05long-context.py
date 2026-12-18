@@ -1,6 +1,6 @@
 import json
 from openai import OpenAI
-from openai_toolchain import tool_registry
+from openai_toolchain import tool, tool_registry
 from tool import read_file, write_file, create_dir, run_cmd, run_glob, write_todo
 # LLM
 client = OpenAI(api_key='no-key', base_url="http://127.0.0.1:8765/v1")
@@ -34,6 +34,10 @@ MAX_MSG_LEN=10
 MAX_TOKEN=8192
 
 msg_map:dict[str,str]={}
+
+def get_detail_msg(s:str)->str:
+    """通过压缩后内容："""
+
 def summarizeMsg(s: str):
     """压缩内容"""
     if len(s) > MAX_CONTENT:
@@ -44,7 +48,7 @@ def summarizeMsg(s: str):
         )
         # 缓存压缩前的内容，方便搜索
         msg_map[response.output_text]=s
-        return response.output_text
+        return '压缩后内容：'+response.output_text
     else:
         return s
 
