@@ -81,3 +81,8 @@ pip install -r requirements.txt
 - [x] `04langGraph-supervisor`主管模式
 - [x] `05langGraph-swarn`群体协作模式
 - [x] `06langGraph-checkpointer`持久化、会话与断点续跑
+- [x] `07langGraph-route`条件路由
+- [x] `08langGraph-chat`多轮对话
+- [x] `09langGraph-ReAct` ReAct
+- [x] `10langGraph-stream`流式输出工具调用过程
+- [x] `09langGraph-sqlite`记忆持久化存储，查看历史记录
