@@ -23,7 +23,7 @@ https://llama.app/
 llama cli -m ./models/Qwen3-VL-4B-Instruct-Q4_K_M.gguf -p "你是什么大模型？"
 
 # 启动服务
-llama serve -m ./models/Qwen3-VL-4B-Instruct-Q4_K_M.gguf --port 8765
+llama serve -m ./models/Qwen3-VL-4B-Instruct-Q4_K_M.gguf --port 8765 --ctx-size 8192
 # openai接口格式的地址 http://localhost:8765/v1
 ```
 
@@ -31,6 +31,35 @@ llama serve -m ./models/Qwen3-VL-4B-Instruct-Q4_K_M.gguf --port 8765
 python -m venv venv
 pip install -r requirements.txt
 ```
+
+## embeding模型
+
+https://www.modelscope.cn/models/BAAI/bge-large-zh-v1.5
+
+https://hf-mirror.com/CompendiumLabs/bge-large-zh-v1.5-gguf
+https://hf-mirror.com/BAAI/bge-large-zh-v1.5
+
+```sh
+
+llama serve -m ./models/bge-large-zh-v1.5-q4_k_m.gguf --port 8766 --embedding
+
+# 下载embeding模型
+git clone https://hf-mirror.com/BAAI/bge-large-zh-v1.5
+
+# 下载重排序embeding模型
+git clone https://www.modelscope.cn/BAAI/bge-reranker-large.git
+```
+
+https://hf-mirror.com/BAAI/bge-reranker-large/
+
+https://www.modelscope.cn/models/BAAI/bge-reranker-large
+
+https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2/
+
+`all-minilm-l6-v2/onnx.tar.gz`
+
+解压放到用户目录下
+`.cache\chroma\onnx_models\all-MiniLM-L6-v2`
 
 ## 01
 
@@ -86,3 +115,17 @@ pip install -r requirements.txt
 - [x] `09langGraph-ReAct` ReAct
 - [x] `10langGraph-stream`流式输出工具调用过程
 - [x] `09langGraph-sqlite`记忆持久化存储，查看历史记录
+
+### 05
+
+- [x] `01flag-embeding`嵌入模型embeding
+- [x] `02sentence_transformers`嵌入模型embeding
+- [x] `03sentence_transformers`
+- [x] `04transformers`加载模型
+- [x] `05flag-reranker`重排序
+- [x] `06transformers-reranker`重排序
+- [x] `07relate`历史内容相关性
+- [x] `08chroma`向量数据库历史内容相关性
+- [x] `09token-count`计算token
+- [x] `10embeding-api`embedding接口调用
+- [x] `11memory`记忆管理
