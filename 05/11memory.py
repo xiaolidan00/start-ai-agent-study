@@ -1,9 +1,13 @@
 import time
 from openai import OpenAI
 from sklearn.metrics.pairwise import cosine_similarity
-
+"""
+pip install scikit-learn
+"""
 # LLM
-client = OpenAI(api_key="no-key", base_url="http://127.0.0.1:8765/v1", timeout=900)
+client = OpenAI(api_key="no-key",
+                base_url="http://127.0.0.1:8765/v1",
+                timeout=900)
 embedding_model = OpenAI(
     api_key="no-key",
     base_url="http://127.0.0.1:8766/v1",
@@ -12,7 +16,6 @@ embedding_model = OpenAI(
 messages: list[dict] = []
 
 MAX_TOKEN = 1024
-
 
 embedding_map: dict[str, list[float]] = {}
 
@@ -27,7 +30,8 @@ def get_embedding_code(s: str):
         print(e)
 
     if embedding_model:
-        response = embedding_model.embeddings.create(model="bge-large-zh-v1.5", input=s)
+        response = embedding_model.embeddings.create(model="bge-large-zh-v1.5",
+                                                     input=s)
         v = response.data[0].embedding
         embedding_map[s] = v
         return v
@@ -41,14 +45,14 @@ def select_by_relevance(history, current_query, max_items):
     # 计算当前查询的向量
     query_embedding = get_embedding_code(current_query)
     scored_items = []
-    max_items = 2
 
     for item in history:
         # 将历史对话内容转换为向量
         content_embedding = get_embedding_code(item["content"])
 
         # 计算余弦相似度
-        similarity = cosine_similarity([query_embedding], [content_embedding])[0][0]
+        similarity = cosine_similarity([query_embedding],
+                                       [content_embedding])[0][0]
 
         scored_items.append((similarity, item))
 
@@ -98,13 +102,11 @@ def select_history(history, current_query, max_context_length=3000):
 # 循环
 def start_agent(s: str):
     global messages
-    msgList = [
-        {
-            "role": "system",
-            "content": "你是AI助手，尽量用中文回答问题",
-            "timestamp": time.time(),
-        }
-    ]
+    msgList = [{
+        "role": "system",
+        "content": "你是AI助手，尽量用中文回答问题",
+        "timestamp": time.time(),
+    }]
     selected = select_history(messages, s, MAX_TOKEN)
     msgList.extend(selected)
     print(f"selectedLen={len(selected)},all={len(messages)}")
@@ -113,20 +115,19 @@ def start_agent(s: str):
 
     response = None
     try:
-        response = client.chat.completions.create(
-            model="qwen", messages=msgList, stream=False, timeout=900
-        )
+        response = client.chat.completions.create(model="qwen",
+                                                  messages=msgList,
+                                                  stream=False,
+                                                  timeout=900)
         if response:
             for msg in response.choices:
                 result = msg.message
                 # 助手回答加入到历史消息中
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": result.content,
-                        "timestamp": time.time(),
-                    }
-                )
+                messages.append({
+                    "role": "assistant",
+                    "content": result.content,
+                    "timestamp": time.time(),
+                })
                 # 输出助手的回复
                 print(result.content)
     except Exception as e:
@@ -137,13 +138,11 @@ def start_agent(s: str):
             instructions="你是AI助手，尽量用中文回答问题",
             input=s,
         )
-        messages.append(
-            {
-                "role": "assistant",
-                "content": response.output_text,
-                "timestamp": time.time(),
-            }
-        )
+        messages.append({
+            "role": "assistant",
+            "content": response.output_text,
+            "timestamp": time.time(),
+        })
         print(response.output_text)
 
     print("\n---------")

@@ -42,13 +42,15 @@ https://hf-mirror.com/BAAI/bge-large-zh-v1.5
 ```sh
 
 llama serve -m ./models/bge-large-zh-v1.5-q4_k_m.gguf --port 8766 --embedding
-
+llama serve -m ./models/bge-reranker-large-q4_k_m.gguf --port 8777 --reranking
 # 下载embeding模型
-git clone https://hf-mirror.com/BAAI/bge-large-zh-v1.5
+git clone https://www.modelscope.cn/BAAI/bge-large-zh-v1.5.git
 
 # 下载重排序embeding模型
 git clone https://www.modelscope.cn/BAAI/bge-reranker-large.git
 ```
+
+https://hf-mirror.com/hedao/bge-reranker-large-Q4_K_M-GGUF/
 
 https://hf-mirror.com/BAAI/bge-reranker-large/
 
@@ -99,10 +101,10 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `03use-mcp`搭建MCP服务
 - [x] `04use-mcp-agent`搭建MCP服务
 - [ ] `05long-context`长上下文管理
-- [ ]`06embeding`嵌入模型embeding
-- [ ]`07error-recovery`错误恢复：断点续传、断点续跑、服务熔断降级、超时控制
+- [ ] `06embeding`嵌入模型embeding
+- [ ] `07error-recovery`错误恢复：断点续传、断点续跑、服务熔断降级、超时控制
 
-## 04
+## 04 langGraph
 
 - [x] `01langGraph-first`节点
 - [x] `02langGraph-pydantic`校验字段
@@ -116,9 +118,9 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `10langGraph-stream`流式输出工具调用过程
 - [x] `09langGraph-sqlite`记忆持久化存储，查看历史记录
 
-### 05
+### 05 embedding RAG
 
-- [x] `01flag-embeding`嵌入模型embeding
+- [x] `01flag-embedding`嵌入模型embeding
 - [x] `02sentence_transformers`嵌入模型embeding
 - [x] `03sentence_transformers`
 - [x] `04transformers`加载模型
@@ -129,3 +131,10 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `09token-count`计算token
 - [x] `10embeding-api`embedding接口调用
 - [x] `11memory`记忆管理
+- [x] `12importance`重要性评分
+- [x] `13kmean`记忆聚类压缩
+- [x] `14reranker-api`reranker接口调用
+- [x] `15rag-base`rag基础相关性搜索
+- [x] `16rag-reranking`rag重排序搜索
+
+### 06

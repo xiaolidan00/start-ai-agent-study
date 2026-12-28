@@ -5,3 +5,4 @@ workspace
 skills
 *.db
 bge-large-zh-v1.5
+bge-reranker-large
