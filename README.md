@@ -137,4 +137,4 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `15rag-base`rag基础相关性搜索
 - [x] `16rag-reranking`rag重排序搜索
 
-### 06
+### 06 langChain
