@@ -100,9 +100,6 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `02ask-question`发起补充内容问题
 - [x] `03use-mcp`搭建MCP服务
 - [x] `04use-mcp-agent`搭建MCP服务
-- [ ] `05long-context`长上下文管理
-- [ ] `06embeding`嵌入模型embeding
-- [ ] `07error-recovery`错误恢复：断点续传、断点续跑、服务熔断降级、超时控制
 
 ## 04 langGraph
 
@@ -137,4 +134,14 @@ https://public.ukp.informatik.tu-darmstadt.de/reimers/sentence-transformers/v0.2
 - [x] `15rag-base`rag基础相关性搜索
 - [x] `16rag-reranking`rag重排序搜索
 
-### 06 langChain
+### 06
+
+、超时、限流错误
+
+- [x] `01read_file`读取文档内容
+- [x] `02web_search`网络关键词搜索
+- [x] `03split_chunk`内容分块
+- [x] `04stream_interrupt`流式输出中断处理
+- [ ] 错误恢复：断点续传、断点续跑、服务熔断降级、超时控制
+
+langChain
